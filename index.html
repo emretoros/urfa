@@ -3,35 +3,115 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Urfa HDP / Yeşil Sol Strateji Haritası</title>
-  <meta http-equiv="refresh" content="0; url=urfa_hdp_strateji_haritasi.html" />
+  <title>Urfa Strateji Haritası Giriş</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --bg: #f3f1ea;
+      --panel: rgba(255,255,255,0.94);
+      --line: #d7d2c8;
+      --text: #1f2523;
+      --accent: #184d47;
+      --accent-2: #2d7a6d;
+      --shadow: 0 20px 48px rgba(0,0,0,0.14);
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
     body {
       font-family: "Fira Sans", system-ui, sans-serif;
-      background: #f5f3ee;
-      color: #1f2523;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(24,77,71,0.18), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(205,128,73,0.16), transparent 24%),
+        linear-gradient(135deg, #f6f3ec 0%, #ece9df 100%);
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 100vh;
-      margin: 0;
-      padding: 24px;
+      padding: 32px;
     }
-    .card {
-      background: #ffffff;
-      border: 1px solid #ddd6c8;
-      border-radius: 18px;
+    .gate {
+      width: min(420px, 100%);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
       padding: 24px;
-      max-width: 560px;
-      box-shadow: 0 20px 48px rgba(0,0,0,0.12);
+      backdrop-filter: blur(10px);
     }
-    a { color: #184d47; font-weight: 700; }
+    .row {
+      display: flex;
+      gap: 12px;
+      margin-top: 0;
+    }
+    input[type="password"] {
+      flex: 1;
+      min-width: 0;
+      padding: 15px 16px;
+      font: inherit;
+      border-radius: 14px;
+      border: 1px solid #c8d0cd;
+      outline: none;
+      background: #fff;
+    }
+    input[type="password"]:focus {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 4px rgba(45,122,109,0.12);
+    }
+    input[type="password"].invalid {
+      border-color: #b54035;
+      box-shadow: 0 0 0 4px rgba(181,64,53,0.12);
+    }
+    button {
+      padding: 15px 20px;
+      border: 0;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      min-width: 62px;
+      font-size: 24px;
+      line-height: 1;
+    }
+    button:hover { filter: brightness(1.04); }
   </style>
 </head>
 <body>
-  <main class="card">
-    <p>Haritaya yönlendiriliyorsunuz.</p>
-    <p>Otomatik açılmazsa <a href="urfa_hdp_strateji_haritasi.html">buraya tıklayın</a>.</p>
+  <main class="gate">
+    <form id="gate-form" class="row">
+      <input id="password" type="password" placeholder="Şifreyi girin" autocomplete="current-password" />
+      <button type="submit" aria-label="Giriş">→</button>
+    </form>
   </main>
+  <script>
+    const AUTH_KEY = "urfa_gate_ok_v1";
+    const PASSWORD_HASH = "871636bbb6b09c076e0f2902d871230b0b70cc8c17098e53f60fd2c336ad77bb";
+    const TARGET = "urfa_hdp_strateji_haritasi.html";
+
+    async function sha256(text) {
+      const data = new TextEncoder().encode(text);
+      const hash = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    document.getElementById("gate-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const input = document.getElementById("password");
+      const value = input.value || "";
+      const hashed = await sha256(value);
+      if (hashed === PASSWORD_HASH) {
+        localStorage.setItem(AUTH_KEY, PASSWORD_HASH);
+        window.location.replace(TARGET);
+        return;
+      }
+      input.classList.remove("invalid");
+      void input.offsetWidth;
+      input.classList.add("invalid");
+      input.select();
+    });
+  </script>
 </body>
 </html>
