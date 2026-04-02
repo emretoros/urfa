@@ -6,8 +6,20 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""><style>
     html, body, #map { height: 100%; margin: 0; }
     body { font-family: "Fira Sans", system-ui, sans-serif; color: #202124; overflow: hidden; }
-    .leaflet-popup, .leaflet-popup *, .leaflet-popup-content-wrapper, .leaflet-popup-content-wrapper *, .leaflet-popup-content, .leaflet-popup-content *, .leaflet-tooltip, .leaflet-tooltip *, .detail-panel, .detail-panel *, .mode-control, .mode-control *, .legend-control, .legend-control * { font-family: "Fira Sans", system-ui, sans-serif !important; }
-    .detail-panel, .city-badge, .search-box, .guide-link, .mode-control, .legend-control { position: fixed; z-index: 1000; background: rgba(255,255,255,0.96); border: 1px solid #d7d7d7; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.14); backdrop-filter: blur(8px); }
+    .leaflet-popup, .leaflet-popup *, .leaflet-popup-content-wrapper, .leaflet-popup-content-wrapper *,
+    .leaflet-popup-content, .leaflet-popup-content *, .leaflet-tooltip, .leaflet-tooltip *,
+    .detail-panel, .detail-panel *, .mode-control, .mode-control *, .legend-control, .legend-control * {
+      font-family: "Fira Sans", system-ui, sans-serif !important;
+    }
+    .detail-panel, .city-badge, .search-box, .guide-link, .mode-control, .legend-control, .mobile-actions {
+      position: fixed;
+      z-index: 1000;
+      background: rgba(255,255,255,0.96);
+      border: 1px solid #d7d7d7;
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.14);
+      backdrop-filter: blur(8px);
+    }
     .city-badge { top: 18px; left: 56px; padding: 14px 18px; font-size: 22px; font-weight: 900; min-height: 56px; display: flex; align-items: center; max-width: calc(100vw - 140px); }
     .search-box { left: 186px; top: 18px; width: min(460px, calc(100vw - 500px)); min-width: 320px; min-height: 56px; padding: 10px 14px; display: flex; align-items: center; }
     .search-row { display: flex; width: 100%; gap: 10px; align-items: center; }
@@ -25,13 +37,14 @@
     .detail-title { font-size: 16px; font-weight: 800; }
     .detail-subtitle { font-size: 12px; color: #5f6368; margin-top: 4px; }
     .detail-close { border: 0; background: transparent; font-size: 22px; line-height: 1; cursor: pointer; color: #5f6368; padding: 0; }
-    .detail-body { padding: 12px 16px 16px 16px; overflow-y: auto; font-size: 12px; line-height: 1.5; }
+    .detail-body { padding: 12px 16px 16px 16px; overflow-y: auto; -webkit-overflow-scrolling: touch; font-size: 12px; line-height: 1.5; }
     .detail-tabs { display: flex; gap: 4px; margin-bottom: 12px; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; white-space: nowrap; scrollbar-width: thin; }
     .detail-tab { border: 1px solid #d5d5d5; background: #f7f7f7; border-radius: 999px; padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; flex: 0 0 auto; }
     .detail-tab.active { background: #111111; color: #ffffff; border-color: #111111; }
     .detail-section.hidden { display: none; }
     .leader-note p { margin: 0 0 8px 0; }
     .qa-button { border: 1px solid #d9d9d9; border-radius: 10px; background: #fff; padding: 8px 10px; margin: 0 6px 6px 0; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .qa-button.active { background: #111111; color: #fff; border-color: #111111; }
     .qa-answer { margin-top: 10px; padding: 12px 14px; border: 1px solid #ececec; border-radius: 12px; background: #fafafa; }
     .metric-block { padding: 10px 0; border-bottom: 1px solid #efefef; }
     .metric-block:last-child { border-bottom: 0; }
@@ -40,8 +53,7 @@
     .metric-note { color: #5f6368; margin-top: 3px; }
     .comparison-table { width: 100%; border-collapse: collapse; font-size: 11px; }
     .comparison-table th, .comparison-table td { border-bottom: 1px solid #ececec; padding: 5px 6px; text-align: right; vertical-align: top; }
-    .comparison-table th:first-child, .comparison-table td:first-child,
-    .comparison-table th:nth-child(2), .comparison-table td:nth-child(2) { text-align: left; }
+    .comparison-table th:first-child, .comparison-table td:first-child, .comparison-table th:nth-child(2), .comparison-table td:nth-child(2) { text-align: left; }
     .comparison-section td { text-align: left !important; background: #f7f7f7; font-weight: 800; border-top: 2px solid #d8d8d8; border-bottom: 1px solid #d8d8d8; padding-top: 8px; }
     .chart-section { margin-bottom: 16px; }
     .chart-family-title { font-size: 13px; font-weight: 800; margin: 12px 0 8px 0; padding-top: 8px; border-top: 2px solid #d8d8d8; }
@@ -56,12 +68,15 @@
     .party-legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; font-size: 11px; }
     .party-legend-item { display: flex; align-items: center; gap: 5px; }
     .party-swatch { width: 10px; height: 10px; border-radius: 2px; border: 1px solid rgba(0,0,0,0.25); }
-    .legend-control { right: 22px; bottom: 22px; padding: 12px 14px; max-width: min(300px, calc(100vw - 44px)); }
+    .legend-control { right: 22px; bottom: 22px; padding: 12px 14px; max-width: min(320px, calc(100vw - 44px)); }
     .legend-title { font-weight: 800; margin-bottom: 6px; font-size: 13px; }
     .legend-item { display: flex; align-items: flex-start; margin: 5px 0; font-size: 12px; }
     .legend-swatch { width: 14px; height: 14px; margin-right: 8px; border: 1px solid rgba(0,0,0,0.25); flex: 0 0 14px; border-radius: 3px; margin-top: 2px; }
     .legend-meta { color: #5f6368; font-size: 11px; margin-left: 4px; }
     .guide-link { right: 344px; bottom: 22px; padding: 12px 14px; text-decoration: none; color: #111111; font-size: 13px; font-weight: 800; text-align: center; width: 170px; max-width: calc(100vw - 44px); }
+    .mobile-actions { display: none; gap: 8px; padding: 8px; }
+    .mobile-btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 0 12px; border: 1px solid #111111; border-radius: 10px; background: #111111; color: #ffffff; font-size: 12px; font-weight: 800; text-decoration: none; cursor: pointer; }
+    .mobile-btn.alt { background: #ffffff; color: #111111; border-color: #d0d0d0; }
     .leaflet-popup-content { margin: 12px 14px; line-height: 1.45; }
     .popup-table { border-collapse: collapse; width: 100%; }
     .popup-table th, .popup-table td { text-align: left; padding: 4px 6px; vertical-align: top; }
@@ -81,14 +96,16 @@
     @media (max-width: 900px) {
       .city-badge { top: 12px; left: 12px; max-width: calc(100vw - 24px); }
       .search-box { top: 76px; left: 12px; right: 12px; width: auto; min-width: 0; }
-      .mode-control { top: 144px; left: 12px; right: 12px; width: auto; }
-      .guide-link { top: 250px; left: 12px; right: 12px; bottom: auto; width: auto; text-align: left; }
-      .detail-panel { left: 12px; right: 12px; top: auto; bottom: 12px; width: auto; min-width: 0; max-height: min(62vh, 620px); border-radius: 18px; }
+      .mobile-actions { display: flex; top: 136px; left: 12px; right: 12px; background: transparent; border: 0; box-shadow: none; backdrop-filter: none; padding: 0; }
+      .mode-control { display: none; top: 188px; left: 12px; right: 12px; width: auto; }
+      .mode-control.open { display: block; }
+      .guide-link { display: none; }
+      .detail-panel { left: 12px; right: 12px; top: auto; bottom: 12px; width: auto; min-width: 0; max-height: min(58vh, 620px); border-radius: 18px; }
       .detail-head { cursor: default; touch-action: pan-y; }
-      .legend-control { left: 12px; right: 12px; width: auto; max-width: none; bottom: 12px; }
-      .detail-panel:not(.hidden) ~ .legend-control { display: none; }
-      .detail-panel:not(.hidden) ~ .guide-link { display: none; }
-      .leaflet-control-zoom { margin-top: 312px !important; }
+      .legend-control { display: none; left: 12px; right: 12px; width: auto; max-width: none; bottom: 12px; }
+      .legend-control.open { display: block; }
+      .detail-panel:not(.hidden) ~ .legend-control { display: none !important; }
+      .leaflet-control-zoom { margin-top: 184px !important; }
     }
     @media (max-width: 640px) {
       .city-badge { font-size: 20px; min-height: 48px; padding: 10px 14px; }
@@ -96,13 +113,14 @@
       .search-row { gap: 8px; }
       .search-input { font-size: 13px; }
       .search-button { padding: 9px 12px; font-size: 12px; }
-      .mode-control { top: 122px; padding: 9px 10px; }
-      .guide-link { top: 220px; font-size: 12px; }
+      .mobile-actions { top: 118px; left: 8px; right: 8px; gap: 6px; }
+      .mobile-btn { min-height: 40px; font-size: 11.5px; }
+      .mode-control { top: 168px; left: 8px; right: 8px; padding: 9px 10px; }
       .detail-panel { bottom: 8px; left: 8px; right: 8px; max-height: 68vh; }
       .detail-body { padding: 10px 12px 14px 12px; font-size: 11.5px; }
       .legend-control { left: 8px; right: 8px; bottom: 8px; padding: 10px 12px; }
       .leaflet-tooltip.custom-tip { min-width: 0; width: auto; }
-      .leaflet-control-zoom { margin-top: 278px !important; }
+      .leaflet-control-zoom { margin-top: 166px !important; }
     }
     </style></head>
 <body>
@@ -110,6 +128,7 @@
 <div class="city-badge">Şanlıurfa</div>
 <div class="search-box"><div class="search-row"><input id="mahalle-search" class="search-input" list="mahalle-list" placeholder="Mahalle veya Mahalle // İlçe"><button id="mahalle-search-btn" class="search-button" type="button">Bul</button></div><datalist id="mahalle-list"></datalist></div>
 <a class="guide-link" href="urfa_hdp_strateji_haritasi_kullanim_rehberi.pdf" target="_blank" rel="noopener">Kullanım Rehberi<br>(PDF)</a>
+<div class="mobile-actions"><button id="mobile-mode-toggle" class="mobile-btn alt" type="button">Katmanlar</button><button id="mobile-legend-toggle" class="mobile-btn alt" type="button">Lejant</button><a class="mobile-btn" id="guide-mobile" href="urfa_hdp_strateji_haritasi_kullanim_rehberi.pdf" target="_blank" rel="noopener">Rehber</a></div>
 <div class="mode-control"><label for="level-select">Analiz seviyesi</label><select id="level-select"><option value="neighborhood">Mahalle</option><option value="district">İlçe</option></select><div class="spacer"></div><label for="mode-select">Harita katmanı</label><select id="mode-select"></select></div>
 <div id="detail-panel" class="detail-panel hidden"><div class="detail-head"><div><div class="detail-title">İlçe/Mahalle</div><div id="detail-subtitle" class="detail-subtitle">Bir mahalleye tıklayın.</div></div><button id="detail-close" class="detail-close" aria-label="Kapat">×</button></div><div id="detail-body" class="detail-body"></div></div>
 <div id="legend" class="legend-control"></div>
@@ -130,20 +149,61 @@ const qaQuestions = [{id:"kimlik",label:"Temel siyasi kimlik"},{id:"gorunurluk",
 let currentLevel = "neighborhood"; let currentMode = levelModes[currentLevel][0]; let selectedDistrictKey = null; let selectedFeatureProps = null;
 const map = L.map("map", { zoomControl:true, preferCanvas:true }).setView([37.27811969099488, 39.02920748313088], 8);
 L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", { attribution:"&copy; OpenStreetMap &copy; CARTO" }).addTo(map);
-const esc=v=>(v===null||v===undefined)?"-":String(v).replace(/[&<>'\"]/g,s=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[s]));
-const norm=t=>String(t||"").toLocaleUpperCase("tr-TR").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Z0-9ÇĞİÖŞÜ ]/g," ").replace(/\s+/g," ").trim();
-const exp=(props,mode)=>(descriptions[mode]&&descriptions[mode][props[mode]])||"Bu kategori seçili katmandaki genel profilin kısa özetidir.";
+const mojibakePattern=/[ÃÅÄÂâ]/;
+function tryDecodeUtf8(str){
+  try {
+    return decodeURIComponent(escape(str));
+  } catch (err) {
+    return str;
+  }
+}
+function fixText(value){
+  if(value===null||value===undefined) return value;
+  let text=String(value);
+  for(let i=0;i<3;i++){
+    const decoded=tryDecodeUtf8(text);
+    if(decoded===text) break;
+    text=decoded;
+  }
+  return text
+    .replace(/İ/g,"İ")
+    .replace(/Ç/g,"Ç").replace(/ç/g,"ç")
+    .replace(/Ö/g,"Ö").replace(/ö/g,"ö")
+    .replace(/Ü/g,"Ü").replace(/ü/g,"ü")
+    .replace(/Ğ/g,"Ğ").replace(/ğ/g,"ğ")
+    .replace(/Ş/g,"Ş").replace(/ş/g,"ş")
+    .replace(/ı/g,"ı")
+    .replace(/’/g,"’").replace(/“/g,"“").replace(/”/g,"”")
+    .replace(/–/g,"–").replace(/—/g,"—");
+}
+function repairObject(obj){
+  if(Array.isArray(obj)){ obj.forEach(repairObject); return obj; }
+  if(!obj || typeof obj !== "object") return obj;
+  Object.keys(obj).forEach(key=>{
+    const value=obj[key];
+    if(typeof value === "string") obj[key]=fixText(value);
+    else if(value && typeof value === "object") repairObject(value);
+  });
+  return obj;
+}
+[neighborhoodData,districtData,neighborhoodPartyPayload,districtPartyPayload,colorMaps,modeLabels,descriptions,districtLegendCounts].forEach(repairObject);
+const esc=v=>(v===null||v===undefined)?"-":fixText(String(v)).replace(/[&<>'\"]/g,s=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[s]));
+const norm=t=>fixText(String(t||"")).toLocaleUpperCase("tr-TR").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Z0-9ÇĞİÖŞÜ ]/g," ").replace(/\s+/g," ").trim();
+const exp=(props,mode)=>(descriptions[mode]&&descriptions[mode][fixText(props[mode])])||"Bu kategori seçili katmandaki genel profilin kısa özetidir.";
 const fmtPct=v=>(v===null||v===undefined||isNaN(v))?"-":`%${(Number(v)*100).toFixed(1)}`;
 const pct=v=>(v===null||v===undefined||isNaN(v))?"-":`${(Number(v)*100).toFixed(1)}%`;
 const num2=v=>(v===null||v===undefined||isNaN(v))?"-":Number(v).toFixed(2);
 const pts=v=>(v===null||v===undefined||isNaN(v))?"-":`${Number(v)>=0?"+":""}${(Number(v)*100).toFixed(1)} puan`;
 const prettyRank=v=>({"Cok Dusuk":"Çok Düşük","Dusuk":"Düşük","Orta":"Orta","Yuksek":"Yüksek","Cok Yuksek":"Çok Yüksek"}[v]||v||"-");
-function tooltip(props,lvl){ const label=modeLabels[currentMode]||"Kategori"; return `<div class="tip-title">${esc(lvl==="district"?props.ILCEADI:props.MAHALLEADI)}</div><div><strong>İlçe:</strong> ${esc(props.ILCEADI)}</div>${lvl==="neighborhood"?`<div><strong>Mahalle:</strong> ${esc(props.MAHALLEADI)}</div>`:""}<div><strong>${esc(label)}:</strong> ${esc(props[currentMode])}</div><div class="tip-desc">${esc(exp(props,currentMode))}</div>`; }
-function popup(props,lvl){ let rows=`<tr><th>İlçe</th><td>${esc(props.ILCEADI)}</td></tr>`; if(lvl==="neighborhood") rows+=`<tr><th>Mahalle</th><td>${esc(props.MAHALLEADI)}</td></tr>`; rows+=`<tr><th>${esc(modeLabels[currentMode])}</th><td>${esc(props[currentMode])}</td></tr>`; return `<div style="font-weight:800;font-size:15px;margin-bottom:8px;">${lvl==="district"?"İlçe Özeti":"Mahalle Özeti"}</div><table class="popup-table">${rows}</table>`; }
+function tooltip(props,lvl){ const label=modeLabels[currentMode]||"Kategori"; const category=fixText(props[currentMode]); return `<div class="tip-title">${esc(lvl==="district"?props.ILCEADI:props.MAHALLEADI)}</div><div><strong>İlçe:</strong> ${esc(props.ILCEADI)}</div>${lvl==="neighborhood"?`<div><strong>Mahalle:</strong> ${esc(props.MAHALLEADI)}</div>`:""}<div><strong>${esc(label)}:</strong> ${esc(category)}</div><div class="tip-desc">${esc(exp(props,currentMode))}</div>`; }
+function popup(props,lvl){ let rows=`<tr><th>İlçe</th><td>${esc(props.ILCEADI)}</td></tr>`; if(lvl==="neighborhood") rows+=`<tr><th>Mahalle</th><td>${esc(props.MAHALLEADI)}</td></tr>`; rows+=`<tr><th>${esc(modeLabels[currentMode])}</th><td>${esc(fixText(props[currentMode]))}</td></tr>`; return `<div style="font-weight:800;font-size:15px;margin-bottom:8px;">${lvl==="district"?"İlçe Özeti":"Mahalle Özeti"}</div><table class="popup-table">${rows}</table>`; }
 function metricBlock(title,formula,note){ return `<div class="metric-block"><div class="metric-name">${title}</div><div class="metric-formula">${formula}</div><div class="metric-note">${note}</div></div>`; }
 function renderTabs(summary,qa,rows,notes,label){ return `<div class="detail-tabs"><button class="detail-tab active" data-tab="ozet">${label}</button><button class="detail-tab" data-tab="soru">Soru-Cevap</button><button class="detail-tab" data-tab="tablo">Parti Oy Tablosu</button><button class="detail-tab" data-tab="grafik">Parti Oy Grafiği</button><button class="detail-tab" data-tab="hesap">Açıklamalar</button></div><div class="detail-section" data-section="ozet">${summary}</div><div class="detail-section hidden" data-section="soru">${qa}</div><div class="detail-section hidden" data-section="tablo">${comparisonTable(rows)}</div><div class="detail-section hidden" data-section="grafik">${comparisonChart(rows)}</div><div class="detail-section hidden" data-section="hesap">${notes}</div>`; }
 function bindTabs(){ document.querySelectorAll(".detail-tab").forEach(btn=>btn.addEventListener("click",()=>{const tab=btn.dataset.tab; document.querySelectorAll(".detail-tab").forEach(x=>x.classList.toggle("active",x===btn)); document.querySelectorAll(".detail-section").forEach(x=>x.classList.toggle("hidden",x.dataset.section!==tab)); })); }
-function leaderSummary(props,lvl){ if(lvl==="district") return `<div class="leader-note"><p>Bu il\u00e7e HDP / Ye\u015fil Sol a\u00e7\u0131s\u0131ndan ${esc(props.district_typology_display).toLocaleLowerCase("tr-TR")} karakteri ta\u015f\u0131yor.</p><p>\u0130l\u00e7edeki mahalle da\u011f\u0131l\u0131m\u0131 tek par\u00e7a de\u011fil; \u00e7ekirdek, taktik oy ve mobilizasyon \u00f6r\u00fcnt\u00fcleri birlikte okunmal\u0131.</p><p>Ortalama toparlanma d\u00fczeyi, g\u00f6r\u00fcn\u00fcr oyu geri toplama alan\u0131n\u0131n il\u00e7e geneline ne kadar yay\u0131ld\u0131\u011f\u0131n\u0131 g\u00f6steriyor.</p><p>Bask\u0131n mahalle profilleri il\u00e7enin hangi hat \u00fczerinden \u00e7al\u0131\u015f\u0131lmas\u0131 gerekti\u011fini; mahalle \u00e7e\u015fitlili\u011fi ise tek mesaj\u0131n yetip yetmeyece\u011fini anlat\u0131yor.</p><p>K\u0131sa saha \u00f6nerisi: il\u00e7eyi tek mesajla de\u011fil, mahalle k\u00fcmelerine ayr\u0131lm\u0131\u015f bir planla \u00e7al\u0131\u015f\u0131n.</p></div>`; return `<div class="leader-note"><p>Bu mahalle HDP / Ye\u015fil Sol a\u00e7\u0131s\u0131ndan ${esc(props.identity_display).toLocaleLowerCase("tr-TR")} karakteri ta\u015f\u0131yor ve kazananlar serisi bu eksenin ne kadar g\u00f6r\u00fcn\u00fcr kald\u0131\u011f\u0131n\u0131 g\u00f6steriyor.</p><p>Taktik oy profili ${esc(props.tactical_display).toLocaleLowerCase("tr-TR")} oldu\u011fu i\u00e7in se\u00e7menin bir b\u00f6l\u00fcm\u00fc partinin kendi oyundan daha geni\u015f muhalefet kanal\u0131na kay\u0131yor olabilir.</p><p>Mobilizasyon g\u00f6r\u00fcn\u00fcm\u00fc ${esc(props.mobilization_display).toLocaleLowerCase("tr-TR")} y\u00f6n\u00fcnde; yani burada mesele yeni iknadan \u00e7ok sand\u0131\u011fa ta\u015f\u0131ma, kat\u0131l\u0131m ve ge\u00e7ersiz oy taraf\u0131nda yo\u011funla\u015fabilir.</p><p>\u00c7ekirdek ortalamas\u0131 ${pct(props.core_avg)}, g\u00f6r\u00fcn\u00fcrl\u00fck a\u00e7\u0131\u011f\u0131 ${pts(props.visibility_gap)} ve taktik oy sinyali birlikte okundu\u011funda mahallenin ger\u00e7ek damar\u0131 ile g\u00f6r\u00fcnen oy aras\u0131ndaki mesafe anla\u015f\u0131l\u0131r.</p><p>Toparlanma potansiyeli ${esc(props.toparlanma_display).toLocaleLowerCase("tr-TR")} seviyesinde; pratik saha \u00f6nerisi ${esc(props.saha_display)} ekseninde kurulmal\u0131.</p></div>`; }
+function leaderSummary(props,lvl){
+  if(lvl==="district") return `<div class="leader-note"><p>Bu ilçe HDP / Yeşil Sol açısından <strong>${esc(props.district_typology_display).toLocaleLowerCase("tr-TR")}</strong> karakteri taşıyor.</p><p>İlçedeki mahalle dağılımı tek parça değil; çekirdek, taktik oy ve mobilizasyon örüntüleri birlikte okunmalı.</p><p>Toparlanma düzeyi ilçe geneline yayılmışsa görünür oy artışı mümkündür; sınırlıysa hedefi mahalle bazında daraltmak gerekir.</p><p>Aktif katman, ilçeyi şu anda en çok hangi stratejik eksenden okumanız gerektiğini gösteriyor.</p><p>Kısa saha önerisi: ilçeyi tek mesajla değil, mahalle kümelerine ayrılmış bir planla çalışın.</p></div>`;
+  return `<div class="leader-note"><p>Bu mahalle HDP / Yeşil Sol açısından <strong>${esc(props.identity_display).toLocaleLowerCase("tr-TR")}</strong> karakteri taşıyor.</p><p>Taktik oy profili <strong>${esc(props.tactical_display).toLocaleLowerCase("tr-TR")}</strong> olduğu için görünür oy ile gerçek damar aynı olmayabilir.</p><p>Çekirdek ortalaması, görünürlük açığı ve taktik oy sinyali birlikte okunduğunda partinin görünür oyunun altında kalmış bir toplumsal damar bulunup bulunmadığı anlaşılır.</p><p>Mobilizasyon görünümü <strong>${esc(props.mobilization_display).toLocaleLowerCase("tr-TR")}</strong> yönünde okunuyor; yani mesele ikna mı yoksa sandığa taşıma mı burada ayrışıyor.</p><p>Toparlanma potansiyeli <strong>${esc(props.toparlanma_display).toLocaleLowerCase("tr-TR")}</strong> seviyesinde ve pratik saha önerisi <strong>${esc(props.saha_display)}</strong> ekseninde kurulmalı.</p></div>`;
+}
 function answer(qid,props,lvl){
   const emphasis=modeLabels[currentMode]||"katman";
   if(lvl==="district"){
@@ -256,123 +316,128 @@ function neighborhoodNotes(props){
   return [
     metricBlock(
       "Temel kimlik",
-      `Bu ba\u015fl\u0131k 2015 Haziran, 2015 Kas\u0131m, 2018 ve 2023 milletvekili se\u00e7imlerinde AKP, CHP, MHP, \u0130Y\u0130 Parti, HDP/Ye\u015fil Sol, T\u0130P, YRP ve Zafer paylar\u0131n\u0131n standartla\u015ft\u0131r\u0131lm\u0131\u015f profiline dayan\u0131r. Profil \u00f6nce PCA ile s\u0131k\u0131\u015ft\u0131r\u0131l\u0131r, sonra Ward k\u00fcmelenmesiyle 5 k\u00fcmeye ayr\u0131l\u0131r. Bu mahalle <strong>${esc(props.identity_display)}</strong> k\u00fcmesine d\u00fc\u015ft\u00fc.`,
-      `Buradaki etiket tek bir se\u00e7imin kazanan\u0131n\u0131 de\u011fil, d\u00f6rt milletvekili se\u00e7iminin birlikte \u00fcretti\u011fi uzun d\u00f6nemli siyasi omurgay\u0131 anlat\u0131r. HDP / Ye\u015fil Sol a\u00e7\u0131s\u0131ndan mahalledeki temel damar\u0131n ne kadar g\u00f6r\u00fcn\u00fcr ve ne kadar kal\u0131c\u0131 oldu\u011funu bu bloktan okuruz.`
+      `Bu başlık 2015 Haziran, 2015 Kasım, 2018 ve 2023 milletvekili seçimlerinde AKP, CHP, MHP, İYİ Parti, HDP/Yeşil Sol, TİP, YRP ve Zafer paylarının standartlaştırılmış profiline dayanır. Profil önce PCA ile sıkıştırılır, sonra Ward kümelenmesiyle 5 kümeye ayrılır. Bu mahalle <strong>${esc(props.identity_display)}</strong> kümesine düştü.`,
+      `Buradaki etiket tek bir seçimin kazananını değil, dört milletvekili seçiminin birlikte ürettiği uzun dönemli siyasi omurgayı anlatır. HDP / Yeşil Sol açısından mahalledeki temel damarın ne kadar görünür ve ne kadar kalıcı olduğunu bu bloktan okuruz.`
     ),
     metricBlock(
       "Taktik oy profili",
-      `Taktik oy k\u00fcmesi \u015fu alt\u0131 de\u011fi\u015fkenle kurulur: \u00c7ekirdek ortalamas\u0131 ${pct(props.core_avg)}, g\u00f6r\u00fcn\u00fcrl\u00fck a\u00e7\u0131\u011f\u0131 ${pts(props.visibility_gap)}, Demirta\u015f fark\u0131 ${pts(props.demirtas_gap)}, K\u0131l\u0131\u00e7daro\u011flu ek oyu ${pts(props.kilicdaroglu_extra)}, kat\u0131l\u0131m a\u00e7\u0131\u011f\u0131 ${pts(props.turnout_gap)} ve ge\u00e7ersiz oy fark\u0131 ${pts(props.invalid_gap)}. Bu de\u011fi\u015fkenler standartla\u015ft\u0131r\u0131l\u0131r ve Ward k\u00fcmelenmesiyle mahalle <strong>${esc(props.tactical_display)}</strong> profiline atan\u0131r.`,
-      `Bu blok se\u00e7menin partinin kendi oyunda m\u0131 kald\u0131\u011f\u0131n\u0131, yoksa daha geni\u015f muhalefet kanal\u0131na taktik bi\u00e7imde mi kayd\u0131\u011f\u0131n\u0131 okur. G\u00f6r\u00fcn\u00fcrl\u00fck a\u00e7\u0131\u011f\u0131 ve ek muhalefet oyu b\u00fcy\u00fcd\u00fck\u00e7e partinin toplumsal damar\u0131 ile g\u00f6r\u00fcnen sand\u0131k sonucu aras\u0131ndaki fark artar.`
+      `Taktik oy kümesi şu altı değişkenle kurulur: çekirdek ortalaması ${pct(props.core_avg)}, görünürlük açığı ${pts(props.visibility_gap)}, Demirtaş farkı ${pts(props.demirtas_gap)}, Kılıçdaroğlu ek oyu ${pts(props.kilicdaroglu_extra)}, katılım açığı ${pts(props.turnout_gap)} ve geçersiz oy farkı ${pts(props.invalid_gap)}. Bu değişkenler standartlaştırılır ve Ward kümelenmesiyle mahalle <strong>${esc(props.tactical_display)}</strong> profiline atanır.`,
+      `Bu blok seçmenin partinin kendi oyunda mı kaldığını, yoksa daha geniş muhalefet kanalına taktik biçimde mi kaydığını okur. Görünürlük açığı ve ek muhalefet oyu büyüdükçe partinin toplumsal damarı ile görünen sandık sonucu arasındaki fark artar.`
     ),
     metricBlock(
       "Mobilizasyon profili",
-      `Bu ba\u015fl\u0131k k\u00fcmeleme de\u011fil, kural tabanl\u0131 atama ile \u00fcretilir. S\u0131ra \u015f\u00f6yledir: g\u00f6r\u00fcn\u00fcrl\u00fck a\u00e7\u0131\u011f\u0131 \u2265 +5,0 puan ve \u00e7ekirdek ortalamas\u0131 \u2265 %12 ise \u201c\u00c7ekirdek Var, G\u00f6r\u00fcn\u00fcrl\u00fck D\u00fc\u015f\u00fck\u201d; de\u011filse kat\u0131l\u0131m a\u00e7\u0131\u011f\u0131 \u2265 +2,0 puan ise \u201cKat\u0131l\u0131m Gerilemesi\u201d; de\u011filse ge\u00e7ersiz oy fark\u0131 \u2265 +2,0 puan ise \u201cGe\u00e7ersiz Oy Riski\u201d; de\u011filse \u00e7ekirdek ortalamas\u0131 \u2265 %20 ve 2023 kat\u0131l\u0131m\u0131 \u2265 %88 ise \u201cG\u00fc\u00e7l\u00fc ve \u0130stikrarl\u0131 Mobilizasyon\u201d; aksi halde \u201cDura\u011fan / D\u00fc\u015f\u00fck Sorun\u201d. Bu mahalle <strong>${esc(props.mobilization_display)}</strong> olarak s\u0131n\u0131fland\u0131.`,
-      `Yani bu sat\u0131r ikna de\u011fil, sand\u0131\u011fa ta\u015f\u0131ma ve oy kayb\u0131 taraf\u0131ndaki ana sorunu g\u00f6sterir. \u015eu anki de\u011ferler bu mahallede \u00e7ekirdek ortalamas\u0131n\u0131 ${pct(props.core_avg)}, 2023 kat\u0131l\u0131m\u0131n\u0131 ${pct(props.turnout_23P)}, kat\u0131l\u0131m a\u00e7\u0131\u011f\u0131n\u0131 ${pts(props.turnout_gap)} ve ge\u00e7ersiz oy fark\u0131n\u0131 ${pts(props.invalid_gap)} olarak veriyor.`
+      `Bu başlık kümeleme değil, kural tabanlı atama ile üretilir. Sıra şöyledir: görünürlük açığı ≥ +5,0 puan ve çekirdek ortalaması ≥ %12 ise “Çekirdek Var, Görünürlük Düşük”; değilse katılım açığı ≥ +2,0 puan ise “Katılım Gerilemesi”; değilse geçersiz oy farkı ≥ +2,0 puan ise “Geçersiz Oy Riski”; değilse çekirdek ortalaması ≥ %20 ve 2023 katılımı ≥ %88 ise “Güçlü ve İstikrarlı Mobilizasyon”; aksi halde “Durağan / Düşük Sorun”. Bu mahalle <strong>${esc(props.mobilization_display)}</strong> olarak sınıflandı.`,
+      `Yani bu satır ikna değil, sandığa taşıma ve oy kaybı tarafındaki ana sorunu gösterir. Şu anki değerler bu mahallede çekirdek ortalamasını ${pct(props.core_avg)}, 2023 katılımını ${pct(props.turnout_23P)}, katılım açığını ${pts(props.turnout_gap)} ve geçersiz oy farkını ${pts(props.invalid_gap)} olarak veriyor.`
     ),
     metricBlock(
       "Toparlanma potansiyeli",
-      `Toparlanma skoru = 0.35 \u00d7 g\u00f6r\u00fcn\u00fcrl\u00fck alt\u0131 potansiyel (${num2(props.recovery_visibility_index)}) + 0.25 \u00d7 taktik oy endeksi (${num2(props.tactical_vote_index)}) + 0.20 \u00d7 \u00e7ekirdek sadakat (${num2(props.core_loyalty_index)}) + 0.20 \u00d7 mobilizasyon a\u00e7\u0131\u011f\u0131 (${num2(props.mobilization_gap_index)}) = <strong>${num2(props.toparlanma_skoru)}</strong>. Bu ham skor kendi da\u011f\u0131l\u0131m\u0131nda 5 kategoriye b\u00f6l\u00fcn\u00fcr ve mahalle <strong>${esc(props.toparlanma_display)}</strong> olur.`,
-      `Y\u00fcksek toparlanma skoru, partinin bu mahallede g\u00f6r\u00fcn\u00fcr oyunu geri toplama veya mevcut damar\u0131 daha g\u00f6r\u00fcn\u00fcr hale getirme ihtimalinin y\u00fcksek oldu\u011funu g\u00f6sterir. Bu y\u00fczden bu blok, HDP / Ye\u015fil Sol a\u00e7\u0131s\u0131ndan en do\u011frudan saha \u00f6nceli\u011fi g\u00f6stergesidir.`
+      `Toparlanma skoru = 0.35 × görünürlük altı potansiyel (${num2(props.recovery_visibility_index)}) + 0.25 × taktik oy endeksi (${num2(props.tactical_vote_index)}) + 0.20 × çekirdek sadakat (${num2(props.core_loyalty_index)}) + 0.20 × mobilizasyon açığı (${num2(props.mobilization_gap_index)}) = <strong>${num2(props.toparlanma_skoru)}</strong>. Bu ham skor kendi dağılımında 5 kategoriye bölünür ve mahalle <strong>${esc(props.toparlanma_display)}</strong> olur.`,
+      `Yüksek toparlanma skoru, partinin bu mahallede görünür oyunu geri toplama veya mevcut damarı daha görünür hale getirme ihtimalinin yüksek olduğunu gösterir. Bu yüzden bu blok, HDP / Yeşil Sol açısından en doğrudan saha önceliği göstergesidir.`
     ),
     metricBlock(
-      "\u00c7ekirdek ortalamas\u0131 ve sadakat",
-      `\u00c7ekirdek ortalamas\u0131 = mean(HDP/YS 2015 Haziran ${pct(props.hdp_15J)}, 2015 Kas\u0131m ${pct(props.hdp_15N)}, 2018 ${pct(props.hdp_18P)}, 2023 ${pct(props.hdp_23P)}) = <strong>${pct(props.core_avg)}</strong>. \u00c7ekirdek oynakl\u0131\u011f\u0131 = bu d\u00f6rt de\u011ferin standart sapmas\u0131 = <strong>${pts(props.core_sd)}</strong>. \u00c7ekirdek istikrar\u0131 = 1 - \u00f6l\u00e7ekli oynakl\u0131k = <strong>${num2(props.core_stability)}</strong>. \u00c7ekirdek sadakat endeksi = 100 \u00d7 [0.65 \u00d7 \u00f6l\u00e7ekli \u00e7ekirdek ortalamas\u0131 + 0.35 \u00d7 \u00e7ekirdek istikrar\u0131] = <strong>${num2(props.core_loyalty_index)}</strong>.`,
-      `\u00c7ekirdek ortalamas\u0131 y\u00fcksek, oynakl\u0131k d\u00fc\u015f\u00fck ve sadakat endeksi y\u00fcksekse mahalledeki HDP / Ye\u015fil Sol damar\u0131 daha kal\u0131c\u0131d\u0131r. Bu endeks, taktik oy ve g\u00f6r\u00fcn\u00fcrl\u00fck dalgalanmas\u0131n\u0131 ayr\u0131, taban\u0131n kendisini ayr\u0131 okumam\u0131z\u0131 sa\u011flar.`
+      "Çekirdek ortalaması ve sadakat",
+      `Çekirdek ortalaması = mean(HDP/YS 2015 Haziran ${pct(props.hdp_15J)}, 2015 Kasım ${pct(props.hdp_15N)}, 2018 ${pct(props.hdp_18P)}, 2023 ${pct(props.hdp_23P)}) = <strong>${pct(props.core_avg)}</strong>. Çekirdek oynaklığı = bu dört değerin standart sapması = <strong>${pts(props.core_sd)}</strong>. Çekirdek istikrarı = 1 - ölçekli oynaklık = <strong>${num2(props.core_stability)}</strong>. Çekirdek sadakat endeksi = 100 × [0.65 × ölçekli çekirdek ortalaması + 0.35 × çekirdek istikrarı] = <strong>${num2(props.core_loyalty_index)}</strong>.`,
+      `Çekirdek ortalaması yüksek, oynaklık düşük ve sadakat endeksi yüksekse mahalledeki HDP / Yeşil Sol damarı daha kalıcıdır. Bu endeks, taktik oy ve görünürlük dalgalanmasını ayrı, tabanın kendisini ayrı okumamızı sağlar.`
     ),
     metricBlock(
-      "G\u00f6r\u00fcn\u00fcrl\u00fck a\u00e7\u0131\u011f\u0131",
-      `G\u00f6r\u00fcn\u00fcrl\u00fck a\u00e7\u0131\u011f\u0131 = max(\u00e7ekirdek ortalamas\u0131 ${pct(props.core_avg)} - 2023 HDP/YS oyu ${pct(props.hdp_23P)}, 0) = <strong>${pts(props.visibility_gap)}</strong>. G\u00f6r\u00fcn\u00fcrl\u00fck alt\u0131 potansiyel endeksi = 100 \u00d7 [0.55 \u00d7 \u00f6l\u00e7ekli g\u00f6r\u00fcn\u00fcrl\u00fck a\u00e7\u0131\u011f\u0131 + 0.25 \u00d7 \u00f6l\u00e7ekli Demirta\u015f fark\u0131 + 0.20 \u00d7 \u00f6l\u00e7ekli kat\u0131l\u0131m a\u00e7\u0131\u011f\u0131] = <strong>${num2(props.recovery_visibility_index)}</strong>.`,
-      `Pozitif g\u00f6r\u00fcn\u00fcrl\u00fck a\u00e7\u0131\u011f\u0131, tarihsel damar\u0131n son g\u00f6r\u00fcnen parti oyunun \u00fcst\u00fcnde kald\u0131\u011f\u0131n\u0131 g\u00f6sterir. Bu fark b\u00fcy\u00fcd\u00fck\u00e7e, mahallede geri toplama ve g\u00f6r\u00fcn\u00fcr oyu art\u0131rma alan\u0131 a\u00e7\u0131l\u0131r.`
+      "Görünürlük açığı",
+      `Görünürlük açığı = max(çekirdek ortalaması ${pct(props.core_avg)} - 2023 HDP/YS oyu ${pct(props.hdp_23P)}, 0) = <strong>${pts(props.visibility_gap)}</strong>. Görünürlük altı potansiyel endeksi = 100 × [0.55 × ölçekli görünürlük açığı + 0.25 × ölçekli Demirtaş farkı + 0.20 × ölçekli katılım açığı] = <strong>${num2(props.recovery_visibility_index)}</strong>.`,
+      `Pozitif görünürlük açığı, tarihsel damarın son görünen parti oyunun üstünde kaldığını gösterir. Bu fark büyüdükçe, mahallede geri toplama ve görünür oyu artırma alanı açılır.`
     ),
     metricBlock(
       "Taktik oy sinyali",
-      `Demirta\u015f fark\u0131 = max(2018 HDP ${pct(props.hdp_18P)} - 2018 Demirta\u015f ${pct(props.demirtas_18C)}, 0) = <strong>${pts(props.demirtas_gap)}</strong>. K\u0131l\u0131\u00e7daro\u011flu ek oyu = max(2023 K\u0131l\u0131\u00e7daro\u011flu 1. tur ${pct(props.kilicdaroglu_23C1)} - [2023 CHP ${pct(props.chp_23P)} + \u0130Y\u0130 ${pct(props.iyi_23P)} + T\u0130P ${pct(props.tip_23P)}], 0) = <strong>${pts(props.kilicdaroglu_extra)}</strong>. Taktik oy endeksi = 100 \u00d7 [0.45 \u00d7 \u00f6l\u00e7ekli Demirta\u015f fark\u0131 + 0.35 \u00d7 \u00f6l\u00e7ekli g\u00f6r\u00fcn\u00fcrl\u00fck a\u00e7\u0131\u011f\u0131 + 0.20 \u00d7 \u00f6l\u00e7ekli K\u0131l\u0131\u00e7daro\u011flu ek oyu] = <strong>${num2(props.tactical_vote_index)}</strong>.`,
-      `Bu blok, se\u00e7menin partinin kendi oyunda m\u0131 kald\u0131\u011f\u0131n\u0131 yoksa daha geni\u015f muhalefet aday\u0131na ya da koalisyon kanal\u0131na m\u0131 y\u00f6neldi\u011fini g\u00f6sterir. Endeks b\u00fcy\u00fcd\u00fck\u00e7e taktik oy davran\u0131\u015f\u0131 g\u00fc\u00e7lenir.`
+      `Demirtaş farkı = max(2018 HDP ${pct(props.hdp_18P)} - 2018 Demirtaş ${pct(props.demirtas_18C)}, 0) = <strong>${pts(props.demirtas_gap)}</strong>. Kılıçdaroğlu ek oyu = max(2023 Kılıçdaroğlu 1. tur ${pct(props.kilicdaroglu_23C1)} - [2023 CHP ${pct(props.chp_23P)} + İYİ ${pct(props.iyi_23P)} + TİP ${pct(props.tip_23P)}], 0) = <strong>${pts(props.kilicdaroglu_extra)}</strong>. Taktik oy endeksi = 100 × [0.45 × ölçekli Demirtaş farkı + 0.35 × ölçekli görünürlük açığı + 0.20 × ölçekli Kılıçdaroğlu ek oyu] = <strong>${num2(props.tactical_vote_index)}</strong>.`,
+      `Bu blok, seçmenin partinin kendi oyunda mı kaldığını yoksa daha geniş muhalefet adayına ya da koalisyon kanalına mı yöneldiğini gösterir. Endeks büyüdükçe taktik oy davranışı güçlenir.`
     ),
     metricBlock(
-      "Kat\u0131l\u0131m ve ge\u00e7ersiz oy",
-      `Kat\u0131l\u0131m a\u00e7\u0131\u011f\u0131 = max(\u00f6nceki \u00fc\u00e7 milletvekili se\u00e7imindeki ortalama kat\u0131l\u0131m - 2023 kat\u0131l\u0131m\u0131, 0) = max(mean(${pct(props.turnout_15J)}, ${pct(props.turnout_15N)}, ${pct(props.turnout_18P)}) - ${pct(props.turnout_23P)}, 0) = <strong>${pts(props.turnout_gap)}</strong>. Ge\u00e7ersiz oy fark\u0131 = max(2023 ge\u00e7ersiz oran\u0131 ${pct(props.invalid_23P)} - \u00f6nceki \u00fc\u00e7 se\u00e7imin ortalamas\u0131, 0) = <strong>${pts(props.invalid_gap)}</strong>. Mobilizasyon a\u00e7\u0131\u011f\u0131 endeksi = 100 \u00d7 [0.65 \u00d7 \u00f6l\u00e7ekli kat\u0131l\u0131m a\u00e7\u0131\u011f\u0131 + 0.35 \u00d7 \u00f6l\u00e7ekli ge\u00e7ersiz oy fark\u0131] = <strong>${num2(props.mobilization_gap_index)}</strong>.`,
-      `Bu endeks y\u00fckseldik\u00e7e as\u0131l sorun yeni se\u00e7men iknas\u0131ndan \u00e7ok mevcut damara sand\u0131\u011fa ta\u015f\u0131mak ve oy kayb\u0131n\u0131 azaltmak olur. HDP / Ye\u015fil Sol i\u00e7in \u00f6rg\u00fctsel y\u00fck\u00fcn nerede yo\u011funla\u015fmas\u0131 gerekti\u011fini bu sat\u0131r anlat\u0131r.`
+      "Katılım ve geçersiz oy",
+      `Katılım açığı = max(önceki üç milletvekili seçimindeki ortalama katılım - 2023 katılımı, 0) = max(mean(${pct(props.turnout_15J)}, ${pct(props.turnout_15N)}, ${pct(props.turnout_18P)}) - ${pct(props.turnout_23P)}, 0) = <strong>${pts(props.turnout_gap)}</strong>. Geçersiz oy farkı = max(2023 geçersiz oranı ${pct(props.invalid_23P)} - önceki üç seçimin ortalaması, 0) = <strong>${pts(props.invalid_gap)}</strong>. Mobilizasyon açığı endeksi = 100 × [0.65 × ölçekli katılım açığı + 0.35 × ölçekli geçersiz oy farkı] = <strong>${num2(props.mobilization_gap_index)}</strong>.`,
+      `Bu endeks yükseldikçe asıl sorun yeni seçmen iknasından çok mevcut damarı sandığa taşımak ve oy kaybını azaltmak olur. HDP / Yeşil Sol için örgütsel yükün nerede yoğunlaşması gerektiğini bu satır anlatır.`
     ),
     metricBlock(
       "Kazanan serisi",
-      `MV kazananlar\u0131: ${esc(props.winner_par_15J)} // ${esc(props.winner_par_15N)} // ${esc(props.winner_par_18P)} // ${esc(props.winner_par_23P)}. CB kazananlar\u0131: ${esc(props.winner_cb_18C)} // ${esc(props.winner_cb_23C1)} // ${esc(props.winner_cb_23C2)}.`,
-      `Bu sat\u0131r mahallenin tek se\u00e7imde de\u011fil, seri boyunca ne kadar sabit veya ne kadar ge\u00e7i\u015fli davrand\u0131\u011f\u0131n\u0131 h\u0131zl\u0131 bi\u00e7imde g\u00f6sterir. HDP / Ye\u015fil Sol a\u00e7\u0131s\u0131ndan g\u00f6r\u00fcn\u00fcrl\u00fck kayb\u0131 ile ger\u00e7ek \u00e7\u00f6z\u00fclmeyi ay\u0131rmaya yard\u0131m eder.`
+      `MV kazananları: ${esc(props.winner_par_15J)} // ${esc(props.winner_par_15N)} // ${esc(props.winner_par_18P)} // ${esc(props.winner_par_23P)}. CB kazananları: ${esc(props.winner_cb_18C)} // ${esc(props.winner_cb_23C1)} // ${esc(props.winner_cb_23C2)}.`,
+      `Bu satır mahallenin tek seçimde değil, seri boyunca ne kadar sabit veya ne kadar geçişli davrandığını hızlı biçimde gösterir. HDP / Yeşil Sol açısından görünürlük kaybı ile gerçek çözülmeyi ayırmaya yardım eder.`
     ),
     metricBlock(
-      "Saha \u00f6nceli\u011fi",
-      `Kural s\u0131ras\u0131 \u015f\u00f6yledir: toparlanma kategorisi ${prettyRank(props.toparlanma_kategori)} ve taktik oy kategorisi ${prettyRank(props.tactical_vote_cat)} birlikte y\u00fcksek/\u00e7ok y\u00fcksekse \u201cTaktik oyu geri topla\u201d; de\u011filse mobilizasyon kategorisi ${prettyRank(props.mobilization_cat)} y\u00fcksek/\u00e7ok y\u00fcksekse \u201cMobilizasyon y\u00fcklemesi\u201d; de\u011filse \u00e7ekirdek kategorisi ${prettyRank(props.core_cat)} y\u00fcksek/\u00e7ok y\u00fcksek ve g\u00f6r\u00fcn\u00fcrl\u00fck alt\u0131 potansiyel kategorisi ${prettyRank(props.recovery_cat)} d\u00fc\u015f\u00fck/\u00e7ok d\u00fc\u015f\u00fckse \u201c\u00c7ekirde\u011fi koru\u201d; de\u011filse g\u00f6r\u00fcn\u00fcrl\u00fck alt\u0131 potansiyel kategorisi y\u00fcksek/\u00e7ok y\u00fcksekse \u201cG\u00f6r\u00fcn\u00fcrl\u00fc\u011f\u00fc art\u0131r\u201d; aksi halde \u201cD\u00fc\u015f\u00fck yo\u011funluklu takip\u201d. Bu mahalle i\u00e7in atanan saha \u00f6nceli\u011fi <strong>${esc(props.saha_display)}</strong>.`,
-      `Bu sat\u0131r yeni bir endeks de\u011fil; yukar\u0131daki d\u00f6rt ana endeks ve onlar\u0131n 5'li kategori d\u00fczeyi birlikte okunarak \u00fcretilen operasyonel saha karar\u0131n\u0131 verir.`
+      "Saha önceliği",
+      `Kural sırası şöyledir: toparlanma kategorisi ${prettyRank(props.toparlanma_kategori)} ve taktik oy kategorisi ${prettyRank(props.tactical_vote_cat)} birlikte yüksek/çok yüksekse “Taktik oyu geri topla”; değilse mobilizasyon kategorisi ${prettyRank(props.mobilization_cat)} yüksek/çok yüksekse “Mobilizasyon yüklemesi”; değilse çekirdek kategorisi ${prettyRank(props.core_cat)} yüksek/çok yüksek ve görünürlük altı potansiyel kategorisi ${prettyRank(props.recovery_cat)} düşük/çok düşükse “Çekirdeği koru”; değilse görünürlük altı potansiyel kategorisi yüksek/çok yüksekse “Görünürlüğü artır”; aksi halde “Düşük yoğunluklu takip”. Bu mahalle için atanan saha önceliği <strong>${esc(props.saha_display)}</strong>.`,
+      `Bu satır yeni bir endeks değil; yukarıdaki dört ana endeks ve onların 5'li kategori düzeyi birlikte okunarak üretilen operasyonel saha kararını verir.`
     ),
   ].join("");
 }
 function districtNotes(props){
   return [
     metricBlock(
-      "\u0130l\u00e7e tipolojisi",
-      `\u0130l\u00e7e tipolojisi kural tabanl\u0131 atan\u0131r. S\u0131ra \u015f\u00f6yledir: \u00e7ekirdek pay\u0131 kategorisi ${prettyRank(props.district_core_share_cat)} ve ortalama toparlanma kategorisi ${prettyRank(props.district_avg_recovery_cat)} birlikte y\u00fcksek/\u00e7ok y\u00fcksekse \u201c\u00c7ekirdek Yo\u011fun Alan\u201d; taktik oy pay\u0131 ${prettyRank(props.district_tactical_share_cat)} y\u00fcksek/\u00e7ok y\u00fcksek ve ortalama toparlanma en az orta ise \u201cTaktik Oy ve Geri Toplama Alan\u0131\u201d; mobilizasyon pay\u0131 ${prettyRank(props.district_mobilization_share_cat)} y\u00fcksek/\u00e7ok y\u00fcksek ve toparlanma en az orta ise \u201cMobilizasyon \u00d6ncelikli Alan\u201d; mahalle \u00e7e\u015fitlili\u011fi ${prettyRank(props.district_diversity_cat)} y\u00fcksek/\u00e7ok y\u00fcksekse \u201cPar\u00e7al\u0131 Karma Alan\u201d; toparlanma ve \u00e7ekirdek pay\u0131 birlikte d\u00fc\u015f\u00fck/\u00e7ok d\u00fc\u015f\u00fckse \u201cD\u00fc\u015f\u00fck \u00d6ncelikli \u00c7eper\u201d; aksi halde \u201cKarma Ge\u00e7i\u015f Alan\u201d. Bu il\u00e7e <strong>${esc(props.district_typology_display)}</strong> tipine d\u00fc\u015ft\u00fc.`,
-      `Bu ba\u015fl\u0131k il\u00e7eyi tek se\u00e7im sonucuyla de\u011fil, mahalle kompozisyonunun birlikte \u00fcretti\u011fi stratejik profile g\u00f6re adland\u0131r\u0131r.`
+      "İlçe tipolojisi",
+      `İlçe tipolojisi kural tabanlı atanır. Sıra şöyledir: çekirdek payı kategorisi ${prettyRank(props.district_core_share_cat)} ve ortalama toparlanma kategorisi ${prettyRank(props.district_avg_recovery_cat)} birlikte yüksek/çok yüksekse “Çekirdek Yoğun Alan”; taktik oy payı ${prettyRank(props.district_tactical_share_cat)} yüksek/çok yüksek ve ortalama toparlanma en az orta ise “Taktik Oy ve Geri Toplama Alanı”; mobilizasyon payı ${prettyRank(props.district_mobilization_share_cat)} yüksek/çok yüksek ve toparlanma en az orta ise “Mobilizasyon Öncelikli Alan”; mahalle çeşitliliği ${prettyRank(props.district_diversity_cat)} yüksek/çok yüksekse “Parçalı Karma Alan”; toparlanma ve çekirdek payı birlikte düşük/çok düşükse “Düşük Öncelikli Çeper”; aksi halde “Karma Geçiş Alan”. Bu ilçe <strong>${esc(props.district_typology_display)}</strong> tipine düştü.`,
+      `Bu başlık ilçeyi tek seçim sonucuyla değil, mahalle kompozisyonunun birlikte ürettiği stratejik profile göre adlandırır.`
     ),
     metricBlock(
       "Ortalama toparlanma",
-      `\u0130l\u00e7e ortalamas\u0131 = mahallelerin toparlanma skorlar\u0131n\u0131n 2023 ge\u00e7erli oy a\u011f\u0131rl\u0131klar\u0131yla hesaplanan a\u011f\u0131rl\u0131kl\u0131 ortalamas\u0131 = <strong>${num2(props.district_avg_recovery)}</strong>. Sonra il\u00e7e da\u011f\u0131l\u0131m\u0131 i\u00e7inde 5'li kategoriye \u00e7evrilir: <strong>${prettyRank(props.district_avg_recovery_cat)}</strong>.`,
-      `Y\u00fcksek de\u011fer, il\u00e7ede mahallelerin ortalama olarak g\u00f6r\u00fcn\u00fcr oyu geri toplama kapasitesinin daha g\u00fc\u00e7l\u00fc oldu\u011funu g\u00f6sterir. Burada a\u011f\u0131rl\u0131k olarak mahallelerin 2023 ge\u00e7erli oy b\u00fcy\u00fckl\u00fc\u011f\u00fc kullan\u0131l\u0131r.`
+      `İlçe ortalaması = mahallelerin toparlanma skorlarının 2023 geçerli oy ağırlıklarıyla hesaplanan ağırlıklı ortalaması = <strong>${num2(props.district_avg_recovery)}</strong>. Sonra ilçe dağılımı içinde 5'li kategoriye çevrilir: <strong>${prettyRank(props.district_avg_recovery_cat)}</strong>.`,
+      `Yüksek değer, ilçede mahallelerin ortalama olarak görünür oyu geri toplama kapasitesinin daha güçlü olduğunu gösterir. Burada ağırlık olarak mahallelerin 2023 geçerli oy büyüklüğü kullanılır.`
     ),
     metricBlock(
-      "\u00c7ekirdek pay\u0131",
-      `\u00c7ekirdek pay\u0131 = temel kimli\u011fi \u201cY\u00fcksek HDP/Ye\u015fil Sol Profili\u201d olan mahallelerin, il\u00e7e i\u00e7indeki toplam 2023 ge\u00e7erli oy a\u011f\u0131rl\u0131\u011f\u0131 i\u00e7indeki pay\u0131 = <strong>${fmtPct(props.district_core_share)}</strong>. Bu ham oran 5'li kategoriye \u00e7evrilir: <strong>${prettyRank(props.district_core_share_cat)}</strong>.`,
-      `Pay y\u00fckseldik\u00e7e HDP / Ye\u015fil Sol a\u00e7\u0131s\u0131ndan il\u00e7edeki tarihsel \u00e7ekirdek zeminin daha yayg\u0131n oldu\u011fu anla\u015f\u0131l\u0131r.`
+      "Çekirdek payı",
+      `Çekirdek payı = temel kimliği “Yüksek HDP/Yeşil Sol Profili” olan mahallelerin, ilçe içindeki toplam 2023 geçerli oy ağırlığı içindeki payı = <strong>${fmtPct(props.district_core_share)}</strong>. Bu ham oran 5'li kategoriye çevrilir: <strong>${prettyRank(props.district_core_share_cat)}</strong>.`,
+      `Pay yükseldikçe HDP / Yeşil Sol açısından ilçedeki tarihsel çekirdek zeminin daha yaygın olduğu anlaşılır.`
     ),
     metricBlock(
-      "Taktik oy pay\u0131",
-      `Taktik oy pay\u0131 = \u201cG\u00fc\u00e7l\u00fc \u00c7ekirdek ve Koalisyon Transferi\u201d, \u201cG\u00f6r\u00fcn\u00fcrl\u00fck Kayb\u0131 / Taktik Oy Alan\u0131\u201d ve \u201cKoalisyon Ge\u00e7i\u015f Alan\u0131\u201d mahallelerinin il\u00e7e i\u00e7indeki toplam 2023 ge\u00e7erli oy a\u011f\u0131rl\u0131\u011f\u0131 i\u00e7indeki pay\u0131 = <strong>${fmtPct(props.district_tactical_share)}</strong>. Kategori kar\u015f\u0131l\u0131\u011f\u0131 <strong>${prettyRank(props.district_tactical_share_cat)}</strong>.`,
-      `Bu oran b\u00fcy\u00fcd\u00fck\u00e7e il\u00e7ede parti taban\u0131 ile g\u00f6r\u00fcnen oy aras\u0131nda taktik oy kaynakl\u0131 mesafe artar; yani geri toplama siyaseti daha \u00f6nemli hale gelir.`
+      "Taktik oy payı",
+      `Taktik oy payı = “Güçlü Çekirdek ve Koalisyon Transferi”, “Görünürlük Kaybı / Taktik Oy Alanı” ve “Koalisyon Geçiş Alanı” mahallelerinin ilçe içindeki toplam 2023 geçerli oy ağırlığı içindeki payı = <strong>${fmtPct(props.district_tactical_share)}</strong>. Kategori karşılığı <strong>${prettyRank(props.district_tactical_share_cat)}</strong>.`,
+      `Bu oran büyüdükçe ilçede parti tabanı ile görünen oy arasında taktik oy kaynaklı mesafe artar; yani geri toplama siyaseti daha önemli hale gelir.`
     ),
     metricBlock(
-      "Mobilizasyon pay\u0131",
-      `Mobilizasyon pay\u0131 = \u201c\u00c7ekirdek Var, G\u00f6r\u00fcn\u00fcrl\u00fck D\u00fc\u015f\u00fck\u201d, \u201cKat\u0131l\u0131m Gerilemesi\u201d ve \u201cGe\u00e7ersiz Oy Riski\u201d mahallelerinin il\u00e7e i\u00e7indeki toplam 2023 ge\u00e7erli oy a\u011f\u0131rl\u0131\u011f\u0131 i\u00e7indeki pay\u0131 = <strong>${fmtPct(props.district_mobilization_share)}</strong>. Kategori kar\u015f\u0131l\u0131\u011f\u0131 <strong>${prettyRank(props.district_mobilization_share_cat)}</strong>.`,
-      `Bu oran y\u00fckseldik\u00e7e il\u00e7ede as\u0131l sorunun yeni ikna de\u011fil, se\u00e7meni sand\u0131\u011fa ta\u015f\u0131ma ve oy kayb\u0131n\u0131 azaltma oldu\u011fu anla\u015f\u0131l\u0131r.`
+      "Mobilizasyon payı",
+      `Mobilizasyon payı = “Çekirdek Var, Görünürlük Düşük”, “Katılım Gerilemesi” ve “Geçersiz Oy Riski” mahallelerinin ilçe içindeki toplam 2023 geçerli oy ağırlığı içindeki payı = <strong>${fmtPct(props.district_mobilization_share)}</strong>. Kategori karşılığı <strong>${prettyRank(props.district_mobilization_share_cat)}</strong>.`,
+      `Bu oran yükseldikçe ilçede asıl sorunun yeni ikna değil, seçmeni sandığa taşıma ve oy kaybını azaltma olduğu anlaşılır.`
     ),
     metricBlock(
-      "Mahalle \u00e7e\u015fitlili\u011fi",
-      `Mahalle \u00e7e\u015fitlili\u011fi = temel kimlik paylar\u0131n\u0131n entropisi = -\u03a3(p\u1d62 ln p\u1d62) = <strong>${num2(props.district_diversity)}</strong>. Ard\u0131ndan il\u00e7e da\u011f\u0131l\u0131m\u0131 i\u00e7inde 5'li kategoriye \u00e7evrilir: <strong>${prettyRank(props.district_diversity_cat)}</strong>.`,
-      `De\u011fer y\u00fckseldik\u00e7e il\u00e7e tek eksenli olmaktan \u00e7\u0131kar ve farkl\u0131 mahalle tipleri ayn\u0131 il\u00e7e i\u00e7inde daha yo\u011fun bi\u00e7imde yan yana gelir. Bu da il\u00e7enin tek mesajla de\u011fil, par\u00e7al\u0131 saha plan\u0131yla \u00e7al\u0131\u015f\u0131lmas\u0131 gerekti\u011fini g\u00f6sterir.`
+      "Mahalle çeşitliliği",
+      `Mahalle çeşitliliği = temel kimlik paylarının entropisi = -Σ(pᵢ ln pᵢ) = <strong>${num2(props.district_diversity)}</strong>. Ardından ilçe dağılımı içinde 5'li kategoriye çevrilir: <strong>${prettyRank(props.district_diversity_cat)}</strong>.`,
+      `Değer yükseldikçe ilçe tek eksenli olmaktan çıkar ve farklı mahalle tipleri aynı ilçe içinde daha yoğun biçimde yan yana gelir. Bu da ilçenin tek mesajla değil, parçalı saha planıyla çalışılması gerektiğini gösterir.`
     ),
     metricBlock(
-      "Bask\u0131n mahalle profilleri",
-      `Kimlikte en y\u00fcksek a\u011f\u0131rl\u0131kl\u0131 paya sahip mahalle tipi <strong>${esc(props.dominant_identity)}</strong>; taktik oyda <strong>${esc(props.dominant_tactical)}</strong>; mobilizasyonda <strong>${esc(props.dominant_mobilization)}</strong>.`,
-      `Bu sat\u0131r il\u00e7edeki en yayg\u0131n mahalle profilini \u00fc\u00e7 ayr\u0131 eksende verir. \u0130l\u00e7enin genel hik\u00e2yesi bu \u00fc\u00e7 bask\u0131n \u00f6r\u00fcnt\u00fc birlikte okunarak kurulmal\u0131d\u0131r.`
+      "Baskın mahalle profilleri",
+      `Kimlikte en yüksek ağırlıklı paya sahip mahalle tipi <strong>${esc(props.dominant_identity)}</strong>; taktik oyda <strong>${esc(props.dominant_tactical)}</strong>; mobilizasyonda <strong>${esc(props.dominant_mobilization)}</strong>.`,
+      `Bu satır ilçedeki en yaygın mahalle profilini üç ayrı eksende verir. İlçenin genel hikâyesi bu üç baskın örüntü birlikte okunarak kurulmalıdır.`
     ),
     metricBlock(
-      "K\u0131sa okuma",
-      `Bu blok yukar\u0131daki alt\u0131 bile\u015fenin sonu\u00e7 c\u00fcmlesidir: il\u00e7e tipolojisi <strong>${esc(props.district_typology_display)}</strong>, bask\u0131n kimlik <strong>${esc(props.dominant_identity)}</strong>, bask\u0131n taktik profil <strong>${esc(props.dominant_tactical)}</strong> ve bask\u0131n mobilizasyon profili <strong>${esc(props.dominant_mobilization)}</strong> birlikte okunur.`,
-      `Yani il\u00e7e ortalamas\u0131n\u0131 tek ba\u015f\u0131na de\u011fil, hangi mahalle tiplerinin bu ortalamay\u0131 ta\u015f\u0131d\u0131\u011f\u0131yla beraber yorumlamak gerekir.`
+      "Kısa okuma",
+      `Bu blok yukarıdaki altı bileşenin sonuç cümlesidir: ilçe tipolojisi <strong>${esc(props.district_typology_display)}</strong>, baskın kimlik <strong>${esc(props.dominant_identity)}</strong>, baskın taktik profil <strong>${esc(props.dominant_tactical)}</strong> ve baskın mobilizasyon profili <strong>${esc(props.dominant_mobilization)}</strong> birlikte okunur.`,
+      `Yani ilçe ortalamasını tek başına değil, hangi mahalle tiplerinin bu ortalamayı taşıdığıyla beraber yorumlamak gerekir.`
     ),
   ].join("");
 }
-function updatePanel(props,lvl){ const subtitle=document.getElementById("detail-subtitle"); const body=document.getElementById("detail-body"); const panel=document.getElementById("detail-panel"); subtitle.textContent=lvl==="district"?props.ILCEADI:`${props.MAHALLEADI} / ${props.ILCEADI}`; const summary=leaderSummary(props,lvl); const qa=qaSection(props,lvl); const notes=lvl==="district"?districtNotes(props):neighborhoodNotes(props); const rows=lvl==="district"?(((districtPartyPayload[props.district_key]||{}).rows)||[]):((((neighborhoodPartyPayload[`${props.district_key}||${props.mah_key}`]||{}).rows)||[])); body.innerHTML=renderTabs(summary,qa,rows,notes,lvl==="district"?"İlçe Özeti":"Mahalle Özeti"); bindTabs(); bindQa(props,lvl); panel.classList.remove("hidden"); }
-function styleNeighborhood(feature){ return { fillColor:(colorMaps[currentMode]||{})[feature.properties[currentMode]]||"#bdbdbd", color:"#2a2a2a", weight:0.7, fillOpacity:0.78 }; }
-function styleDistrict(feature){ return { fillColor:(colorMaps[currentMode]||{})[feature.properties[currentMode]]||"#bdbdbd", color:"#222", weight:1.3, fillOpacity:0.76 }; }
+function updatePanel(props,lvl){ const subtitle=document.getElementById("detail-subtitle"); const body=document.getElementById("detail-body"); const panel=document.getElementById("detail-panel"); subtitle.textContent=lvl==="district"?props.ILCEADI:`${props.MAHALLEADI} / ${props.ILCEADI}`; const summary=leaderSummary(props,lvl); const qa=qaSection(props,lvl); const notes=lvl==="district"?districtNotes(props):neighborhoodNotes(props); const rows=lvl==="district"?(((districtPartyPayload[props.district_key]||{}).rows)||[]):((((neighborhoodPartyPayload[`${props.district_key}||${props.mah_key}`]||{}).rows)||[])); body.innerHTML=renderTabs(summary,qa,rows,notes,lvl==="district"?"İlçe Özeti":"Mahalle Özeti"); bindTabs(); bindQa(props,lvl); panel.classList.remove("hidden"); if(window.matchMedia("(max-width: 900px)").matches){ map.closePopup(); document.getElementById("legend").classList.remove("open"); document.querySelector(".mode-control").classList.remove("open"); } }
+function styleNeighborhood(feature){ const key=fixText(feature.properties[currentMode]); return { fillColor:(colorMaps[currentMode]||{})[key]||"#bdbdbd", color:"#2a2a2a", weight:0.7, fillOpacity:0.78 }; }
+function styleDistrict(feature){ const key=fixText(feature.properties[currentMode]); return { fillColor:(colorMaps[currentMode]||{})[key]||"#bdbdbd", color:"#222", weight:1.3, fillOpacity:0.76 }; }
 const districtOutlineLayer=L.geoJSON(districtData,{interactive:false,style:()=>({fillOpacity:0,color:"#111111",weight:2.2,opacity:0.95})}).addTo(map);
 const searchIndex=[];
 const neighborhoodLayer=L.geoJSON(neighborhoodData,{style:styleNeighborhood,onEachFeature:(feature,layer)=>{const props=feature.properties; layer.bindTooltip(tooltip(props,"neighborhood"),{sticky:false,direction:"auto",opacity:0.97,className:"custom-tip"}); layer.bindPopup(popup(props,"neighborhood"),{maxWidth:420}); searchIndex.push({label:`${props.MAHALLEADI} // ${props.ILCEADI}`,labelNorm:norm(`${props.MAHALLEADI} // ${props.ILCEADI}`),mahalleNorm:norm(props.MAHALLEADI),layer}); layer.on({click:()=>{selectedDistrictKey=props.district_key; selectedFeatureProps=props; updateLegend(); updatePanel(props,"neighborhood");}, mouseover:e=>{e.target.setTooltipContent(tooltip(props,"neighborhood")); e.target.setStyle({weight:1.1,color:"#111111"}); if(!L.Browser.ie&&!L.Browser.opera&&!L.Browser.edge){e.target.bringToFront(); districtOutlineLayer.bringToFront();}}, mouseout:e=>{neighborhoodLayer.resetStyle(e.target); districtOutlineLayer.bringToFront();} }); } }).addTo(map);
 const districtFillLayer=L.geoJSON(districtData,{style:styleDistrict,onEachFeature:(feature,layer)=>{const props=feature.properties; layer.bindTooltip(tooltip(props,"district"),{sticky:false,direction:"auto",opacity:0.97,className:"custom-tip"}); layer.bindPopup(popup(props,"district"),{maxWidth:420}); layer.on({click:()=>{selectedDistrictKey=props.district_key; selectedFeatureProps=null; updateLegend(); updatePanel(props,"district");}, mouseover:e=>{e.target.setTooltipContent(tooltip(props,"district")); e.target.setStyle({weight:2.0,color:"#111111"});}, mouseout:e=>{districtFillLayer.resetStyle(e.target); districtOutlineLayer.bringToFront();} }); } });
 map.fitBounds(neighborhoodLayer.getBounds(),{padding:[8,8]});
 function updateModeOptions(){ const sel=document.getElementById("mode-select"); const modes=levelModes[currentLevel]; if(!modes.includes(currentMode)) currentMode=modes[0]; sel.innerHTML=modes.map(m=>`<option value="${esc(m)}" ${m===currentMode?"selected":""}>${esc(modeLabels[m])}</option>`).join(""); }
-function updateLegend(){ const wrap=document.getElementById("legend"); const cmap=colorMaps[currentMode]||{}; const title=modeLabels[currentMode]||"Katman"; const meta=(currentLevel==="neighborhood"&&selectedDistrictKey&&districtLegendCounts[currentMode]&&districtLegendCounts[currentMode][selectedDistrictKey])?districtLegendCounts[currentMode][selectedDistrictKey]:{}; wrap.innerHTML=`<div class="legend-title">${esc(title)}</div>`+Object.keys(cmap).map(k=>{ const count=(currentLevel==="neighborhood"&&meta[k]!==undefined)?`<span class="legend-meta">// \u0130l\u00e7ede ${esc(meta[k])} mahalle</span>`:""; return `<div class="legend-item"><span class="legend-swatch" style="background:${esc(cmap[k])}"></span><span>${esc(k)}</span>${count}</div>`; }).join(""); }
+function updateLegend(){ const wrap=document.getElementById("legend"); const cmap=colorMaps[currentMode]||{}; const title=modeLabels[currentMode]||"Katman"; const meta=(currentLevel==="neighborhood"&&selectedDistrictKey&&districtLegendCounts[currentMode]&&districtLegendCounts[currentMode][selectedDistrictKey])?districtLegendCounts[currentMode][selectedDistrictKey]:{}; wrap.innerHTML=`<div class="legend-title">${esc(title)}</div>`+Object.keys(cmap).map(k=>{ const count=(currentLevel==="neighborhood"&&selectedDistrictKey)?`<span class="legend-meta">// İlçede ${esc(meta[k] ?? 0)} mahalle</span>`:""; return `<div class="legend-item"><span class="legend-swatch" style="background:${esc(cmap[k])}"></span><span>${esc(k)}</span>${count}</div>`; }).join(""); }
 function refreshLayers(){ if(currentLevel==="neighborhood"){ if(!map.hasLayer(neighborhoodLayer)) neighborhoodLayer.addTo(map); if(map.hasLayer(districtFillLayer)) map.removeLayer(districtFillLayer); neighborhoodLayer.setStyle(styleNeighborhood); } else { if(map.hasLayer(neighborhoodLayer)) map.removeLayer(neighborhoodLayer); if(!map.hasLayer(districtFillLayer)) districtFillLayer.addTo(map); districtFillLayer.setStyle(styleDistrict); } districtOutlineLayer.bringToFront(); updateLegend(); }
-function runSearch(){ const q=norm(document.getElementById("mahalle-search").value); if(!q) return; let hit=searchIndex.find(x=>x.labelNorm===q)||searchIndex.find(x=>x.mahalleNorm===q)||searchIndex.find(x=>x.labelNorm.includes(q)||x.mahalleNorm.includes(q)); if(!hit) return; map.fitBounds(hit.layer.getBounds(),{padding:[24,24],maxZoom:14}); hit.layer.openPopup(); selectedDistrictKey=hit.layer.feature.properties.district_key; selectedFeatureProps=hit.layer.feature.properties; currentLevel="neighborhood"; document.getElementById("level-select").value="neighborhood"; updateModeOptions(); refreshLayers(); updatePanel(hit.layer.feature.properties,"neighborhood"); }
+function runSearch(){ const q=norm(document.getElementById("mahalle-search").value); if(!q) return; let hit=searchIndex.find(x=>x.labelNorm===q)||searchIndex.find(x=>x.mahalleNorm===q)||searchIndex.find(x=>x.labelNorm.includes(q)||x.mahalleNorm.includes(q)); if(!hit) return; map.fitBounds(hit.layer.getBounds(),{padding:[24,24],maxZoom:14}); if(!window.matchMedia("(max-width: 900px)").matches) hit.layer.openPopup(); selectedDistrictKey=hit.layer.feature.properties.district_key; selectedFeatureProps=hit.layer.feature.properties; currentLevel="neighborhood"; document.getElementById("level-select").value="neighborhood"; updateModeOptions(); refreshLayers(); updatePanel(hit.layer.feature.properties,"neighborhood"); }
 [...new Set(searchIndex.map(x=>x.label).sort((a,b)=>a.localeCompare(b,"tr")))].forEach(label=>{ const opt=document.createElement("option"); opt.value=label; document.getElementById("mahalle-list").appendChild(opt); });
-
+document.getElementById("detail-close").addEventListener("click",()=>document.getElementById("detail-panel").classList.add("hidden"));
+document.getElementById("mahalle-search-btn").addEventListener("click",runSearch);
+document.getElementById("mahalle-search").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); runSearch(); } });
+document.getElementById("level-select").addEventListener("change",e=>{ currentLevel=e.target.value; updateModeOptions(); refreshLayers(); });
+document.getElementById("mode-select").addEventListener("change",e=>{ currentMode=e.target.value; refreshLayers(); });
 function enableDetailPanelDrag(){
+  if(window.matchMedia("(max-width: 900px)").matches) return;
   const panel=document.getElementById("detail-panel");
-  const head=panel.querySelector(".detail-head");
+  const head=panel?.querySelector(".detail-head");
   const closeBtn=document.getElementById("detail-close");
+  if(!panel || !head) return;
   const state={active:false,pointerId:null,startX:0,startY:0,startLeft:0,startTop:0};
-  const desktop=()=>window.matchMedia("(min-width: 901px)").matches;
   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
   const resetMobilePosition=()=>{
-    if(!desktop()){
+    if(window.matchMedia("(max-width: 900px)").matches){
       panel.style.left="";
       panel.style.top="";
       panel.style.right="";
@@ -380,8 +445,8 @@ function enableDetailPanelDrag(){
     }
   };
   head.addEventListener("pointerdown",(e)=>{
-    if(!desktop()) return;
-    if(e.button!==0) return;
+    if(window.matchMedia("(max-width: 900px)").matches) return;
+    if(e.pointerType==="mouse" && e.button!==0) return;
     if(e.target===closeBtn || e.target.closest("button")) return;
     const rect=panel.getBoundingClientRect();
     state.active=true;
@@ -420,11 +485,8 @@ function enableDetailPanelDrag(){
   window.addEventListener("resize",resetMobilePosition);
   resetMobilePosition();
 }
-
-document.getElementById("detail-close").addEventListener("click",()=>document.getElementById("detail-panel").classList.add("hidden"));
-document.getElementById("mahalle-search-btn").addEventListener("click",runSearch);
-document.getElementById("mahalle-search").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); runSearch(); } });
-document.getElementById("level-select").addEventListener("change",e=>{ currentLevel=e.target.value; updateModeOptions(); refreshLayers(); });
-document.getElementById("mode-select").addEventListener("change",e=>{ currentMode=e.target.value; refreshLayers(); });
+document.getElementById("mobile-mode-toggle").addEventListener("click",()=>{ if(!window.matchMedia("(max-width: 900px)").matches) return; document.querySelector(".mode-control").classList.toggle("open"); document.getElementById("legend").classList.remove("open"); });
+document.getElementById("mobile-legend-toggle").addEventListener("click",()=>{ if(!window.matchMedia("(max-width: 900px)").matches) return; if(!document.getElementById("detail-panel").classList.contains("hidden")) return; document.getElementById("legend").classList.toggle("open"); document.querySelector(".mode-control").classList.remove("open"); });
+window.addEventListener("resize",()=>{ if(!window.matchMedia("(max-width: 900px)").matches){ document.querySelector(".mode-control").classList.remove("open"); document.getElementById("legend").classList.remove("open"); } });
 updateModeOptions(); updateLegend(); enableDetailPanelDrag();
 </script></body></html>
